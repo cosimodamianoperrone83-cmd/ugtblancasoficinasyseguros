@@ -1,0 +1,84 @@
+{
+  "companies": {
+    "company_282": {
+      "id": "company_282",
+      "name": "CENTRAL SINDICAL INDEPENDIENTE Y DE FUNCIONARIOS",
+      "address": "calle BELTRAN BIGORRA 12",
+      "city": "VALENCIA",
+      "postalCode": "46003",
+      "lat": 39.477549,
+      "lon": -0.382738,
+      "status": "pending",
+      "comments": "",
+      "street": "calle BELTRAN BIGORRA"
+    },
+    "company_585": {
+      "id": "company_585",
+      "name": "COLEGIO DE OPTICOS-OPTOMETRISTAS COMUNITAT VALENCIANA",
+      "address": "calle GUILLEM DE CASTRO 109",
+      "city": "VALENCIA",
+      "postalCode": "46008",
+      "lat": 39.47416671411088,
+      "lon": -0.3832340240478516,
+      "status": "pending",
+      "comments": "",
+      "street": "calle GUILLEM DE CASTRO"
+    },
+    "company_0": {
+      "status": "abierto",
+      "comments": ""
+    },
+    "company_34": {
+      "id": "company_34",
+      "name": "MARVAX, S.L.U.",
+      "address": "avenida BURJASOT 213 BJ",
+      "city": "VALENCIA",
+      "postalCode": "46015",
+      "lat": 39.51485792929152,
+      "lon": -0.3938049033721303,
+      "status": "pending",
+      "comments": "",
+      "street": "avenida BURJASOT",
+      "lastModified": 1760623829518
+    },
+    "company_423": {
+      "id": "company_423",
+      "name": "FREEHOST SOCIEDAD LIMITADA",
+      "address": "calle CUBA 5 BJ",
+      "city": "VALENCIA",
+      "postalCode": "46006",
+      "lat": 39.458653860219314,
+      "lon": -0.38083819350689385,
+      "status": "pending",
+      "comments": "",
+      "street": "calle CUBA",
+      "lastModified": 1760623978876
+    },
+    "company_904": {
+      "id": "company_904",
+      "name": "TRINIDAD ALFONSO MOCHOLI FUNDACION COMUNIDAD VALENCIANA",
+      "address": "calle POETA QUINTANA 1",
+      "city": "VALENCIA",
+      "postalCode": "46003",
+      "lat": 39.471279838432565,
+      "lon": -0.37034567117554934,
+      "status": "pending",
+      "comments": "",
+      "street": "calle POETA QUINTANA",
+      "lastModified": 1760624008054
+    },
+    "company_1190": {
+      "id": "company_1190",
+      "name": "SEED CAPITAL SL",
+      "address": "plaza LEGION ESPAÑOLA 12 AC",
+      "city": "VALENCIA",
+      "postalCode": "46010",
+      "lat": 39.478871365245865,
+      "lon": -0.3660447422171909,
+      "status": "pending",
+      "comments": "",
+      "street": "plaza LEGION ESPAÑOLA",
+      "lastModified": 1760624542318
+    }
+  }
+}

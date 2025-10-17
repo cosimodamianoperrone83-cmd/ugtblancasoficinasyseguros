@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Visitas - Empresas Valencia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <style>
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.8);
+    }
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 420px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.sidebar-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+}
+
+.sidebar-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+    position: relative;
+    z-index: 1;
+}
+
+.stats {
+    display: flex;
+    gap: 12px;
+    font-size: 14px;
+    position: relative;
+    z-index: 1;
+}
+
+.stat {
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(10px);
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.3);
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.stat:hover {
+    background: rgba(255,255,255,0.35);
+    transform: translateY(-2px);
+}
+
+.search-section {
+    padding: 20px;
+    background: linear-gradient(to bottom, #fafbfc, white);
+}
+
+.search-section input {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2px solid #e1e4e8;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.search-section input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    transform: translateY(-1px);
+}
+
+.search-section input::placeholder {
+    color: #a0a6ad;
+}
+
+.street-selector {
+    padding: 20px;
+    background: #f8f9fc;
+    border-bottom: 1px solid #e8eaed;
+}
+
+.street-selector h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: #667eea;
+    letter-spacing: -0.3px;
+}
+
+.street-autocomplete {
+    position: relative;
+    width: 100%;
+}
+
+.street-autocomplete input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e1e4e8;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    background: white;
+    transition: all 0.3s ease;
+}
+
+.street-autocomplete input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+}
+
+.street-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 250px;
+    overflow-y: auto;
+    background: white;
+    border: 2px solid #667eea;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    display: none;
+    margin-top: -2px;
+}
+
+.street-dropdown.show {
+    display: block;
+}
+
+.street-dropdown-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    color: #1a1d23;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.street-dropdown-item:hover,
+.street-dropdown-item.highlighted {
+    background: linear-gradient(135deg, #f0f2ff 0%, #e8ebff 100%);
+    color: #667eea;
+    font-weight: 500;
+}
+
+.street-dropdown-item.selected {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 600;
+}
+
+.street-dropdown-item.selected::before {
+    content: '✓';
+    font-weight: bold;
+}
+
+.street-dropdown::-webkit-scrollbar {
+    width: 8px;
+}
+
+.street-dropdown::-webkit-scrollbar-track {
+    background: #f1f3f5;
+}
+
+.street-dropdown::-webkit-scrollbar-thumb {
+    background: #c1c8cd;
+    border-radius: 4px;
+}
+
+.street-dropdown::-webkit-scrollbar-thumb:hover {
+    background: #a8b0b6;
+}
+
+.street-info {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 12px;
+    font-style: italic;
+}
+
+.selected-streets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.street-tag {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+    animation: slideIn 0.3s ease;
+}
+
+.street-tag:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.street-tag .remove {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 16px;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.street-tag .remove:hover {
+    opacity: 1;
+}
+
+.companies-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: white;
+}
+
+.companies-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.companies-list::-webkit-scrollbar-track {
+    background: #f1f3f5;
+}
+
+.companies-list::-webkit-scrollbar-thumb {
+    background: #c1c8cd;
+    border-radius: 4px;
+}
+
+.companies-list::-webkit-scrollbar-thumb:hover {
+    background: #a8b0b6;
+}
+
+.company-item {
+    background: white;
+    border: 2px solid #e8eaed;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.4s ease;
+}
+
+.company-item:hover {
+    border-color: #667eea;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+    transform: translateY(-4px);
+}
+
+.company-item.selected {
+    border-color: #667eea;
+    background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2);
+}
+
+.company-name {
+    font-weight: 600;
+    color: #1a1d23;
+    margin-bottom: 6px;
+    font-size: 15px;
+    letter-spacing: -0.2px;
+}
+
+.company-address {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.company-status {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.status-btn {
+    padding: 6px 12px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Inter', sans-serif;
+}
+
+.status-btn:hover {
+    transform: translateY(-1px);
+}
+
+.status-btn.abierto {
+    background: #d4f4dd;
+    color: #0d663e;
+    border-color: #b7e4c7;
+}
+
+.status-btn.abierto.active {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border-color: #10b981;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.status-btn.nointeresado {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+}
+
+.status-btn.nointeresado.active {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    border-color: #ef4444;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.status-btn.seguimiento {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+.status-btn.seguimiento.active {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    border-color: #f59e0b;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.company-comments {
+    margin-top: 10px;
+}
+
+.company-comments input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid #e1e4e8;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s ease;
+    background: #f8f9fc;
+}
+
+.company-comments input:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.map-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+#map {
+    height: 100%;
+    width: 100%;
+}
+
+.map-controls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.control-btn {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    padding: 12px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    color: #667eea;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.control-btn:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+}
+
+.control-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.bottom-controls {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    padding: 16px 24px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.leaflet-tooltip-permanent {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    font-weight: 600;
+    font-size: 11px;
+    color: #1a1d23;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+}
+
+.marker-green {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+}
+
+.marker-yellow {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+}
+
+.marker-red {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+}
+
+.marker-gray {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(107, 114, 128, 0.4);
+}
+
+.leaflet-popup-content-wrapper {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    padding: 16px;
+}
+
+.leaflet-popup-tip {
+    background: rgba(255, 255, 255, 0.98);
+}
+
+.leaflet-popup-close-button {
+    color: #667eea !important;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    padding: 4px 8px !important;
+}
+
+.leaflet-popup-close-button:hover {
+    color: #764ba2 !important;
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1a1d23;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #1a1d23;
+}
+
+.form-group input {
+    padding: 12px 16px;
+    border: 2px solid #e1e4e8;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.coords-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.modal-btn {
+    flex: 1;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Inter', sans-serif;
+}
+
+.modal-btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.modal-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+}
+
+.modal-btn-secondary {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.modal-btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+.edit-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Inter', sans-serif;
+}
+
+.edit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* Mobile Menu Button */
+.mobile-menu-btn {
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 2000;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+}
+
+.mobile-menu-btn:active {
+    transform: scale(0.95);
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1999;
+}
+
+/* Mobile Responsive Styles */
+@media screen and (max-width: 768px) {
+    body {
+        flex-direction: row;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .mobile-menu-btn {
+        display: block;
+    }
+
+    .sidebar {
+        position: fixed;
+        left: -100%;
+        top: 0;
+        width: 85%;
+        max-width: 380px;
+        height: 100vh;
+        border-right: none;
+        z-index: 2000;
+        transition: left 0.3s ease;
+        overflow-y: auto;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+    }
+
+    .sidebar-header {
+        padding: 16px;
+    }
+
+    .sidebar-header h1 {
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .stats {
+        font-size: 12px;
+        gap: 8px;
+    }
+
+    .stat {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .search-section {
+        padding: 12px;
+    }
+
+    .search-section input {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    .street-selector {
+        padding: 12px;
+    }
+
+    .street-selector h3 {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .companies-list {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .map-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        z-index: 1;
+    }
+
+    #map {
+        height: 100%;
+        width: 100%;
+    }
+
+    .map-controls {
+        top: 10px;
+        right: 10px;
+        gap: 8px;
+    }
+
+    .control-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .bottom-controls {
+        bottom: 10px;
+        padding: 10px 16px;
+        gap: 8px;
+        flex-direction: column;
+        width: auto;
+        left: 10px;
+        right: 10px;
+        transform: none;
+    }
+
+    .modal {
+        width: 95%;
+        padding: 20px;
+        max-height: 85vh;
+    }
+
+    .modal h2 {
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    .coords-row {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+    }
+
+    .modal-btn {
+        width: 100%;
+    }
+}
+
+/* Adjust controls position on mobile */
+@media screen and (max-width: 768px) {
+    .map-controls {
+        top: 90px;
+    }
+}
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>Gestión de Visitas - Valencia</h1>
+            <div class="stats">
+                <div class="stat">Total: <span id="total-companies">0</span></div>
+                <div class="stat">Seleccionadas: <span id="selected-count">0</span></div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <input type="text" id="company-search" placeholder="Buscar empresa...">
+        </div>
+
+        <div class="street-selector">
+            <h3>📍 Selección por Calle (Max 3)</h3>
+            <div class="street-autocomplete">
+                <input type="text" id="street-input" placeholder="Escribe para buscar calle..." autocomplete="off">
+                <div id="street-dropdown" class="street-dropdown"></div>
+            </div>
+            <div class="street-info">Puedes seleccionar hasta 3 calles. Sin selección muestra todas.</div>
+            <div class="selected-streets" id="selected-streets"></div>
+        </div>
+
+        <div class="companies-list" id="companies-list"></div>
+    </div>
+
+    <div class="map-container">
+        <div id="map"></div>
+        
+        <div class="map-controls">
+            <button class="control-btn" id="edit-mode-btn">✏️ Modalità Modifica</button>
+            <button class="control-btn" id="lasso-btn">🖊️ Selección Lasso</button>
+            <button class="control-btn" id="close-lasso-btn" style="display: none;">✅ Chiudi Lasso</button>
+            <button class="control-btn" id="filter-btn">👁️ Solo Seleccionadas</button>
+            <button class="control-btn" id="reset-btn">🔄 Reset Vista</button>
+        </div>
+
+        <div class="bottom-controls">
+            <button class="control-btn" id="route-btn">🗺️ Crear Itinerario Óptimo</button>
+            <button class="control-btn" id="export-btn">💾 Exportar Datos</button>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal-overlay">
+        <div class="modal">
+            <h2>✏️ Modifica Azienda</h2>
+            <form class="modal-form" id="edit-form" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="edit-name">Nome Azienda</label>
+                    <input type="text" id="edit-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-address">Indirizzo</label>
+                    <input type="text" id="edit-address" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-city">Città</label>
+                    <input type="text" id="edit-city" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-postalcode">Codice Postale</label>
+                    <input type="text" id="edit-postalcode">
+                </div>
+                <div class="coords-row">
+                    <div class="form-group">
+                        <label for="edit-lat">Latitudine</label>
+                        <input type="number" id="edit-lat" step="0.0001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-lon">Longitudine</label>
+                        <input type="number" id="edit-lon" step="0.0001" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn modal-btn-secondary" onclick="closeEditModal()">Annulla</button>
+                    <button type="button" class="modal-btn modal-btn-primary" onclick="saveCompanyEdit()">Salva Modifiche</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

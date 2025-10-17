@@ -1,0 +1,66 @@
+Sistema de Gestión de Visitas a Empresas - Valencia
+Overview
+This project is a comprehensive web application for managing and planning business visits in Valencia, Spain. It allows users to visualize 1235 companies on an interactive map with location-based grouping, categorize them by interest, plan optimal routes, and export data. The application aims to streamline the sales and outreach process for businesses targeting the Valencian market. A standalone HTML version is also available for offline use.
+
+User Preferences
+Idioma de Comunicación: Italiano (para comunicación con el asistente) Idioma de UI: Español (toda la interfaz de usuario) Estilo de comunicación: Lenguaje simple y cotidiano Uso Principal: App mobile come database per gestione visite aziende
+
+Mobile Access
+URL Diretta: https://39be7336-0d40-4f72-8a70-930ae5135278-00-nmezlu0s1pcv.janeway.replit.dev
+
+L'applicazione è accessibile da qualsiasi dispositivo mobile tramite questo URL. Tutte le modifiche (coordinate, status, commenti) vengono salvate automaticamente e persistono tra le sessioni.
+
+System Architecture
+UI/UX Decisions
+The application features a modern HTML5/CSS3 interface with a violet gradient design. Interactive map markers are dynamically colored based on categorization (green, red, orange, blue for pending, purple for grouped) and are larger and more visible with a thick white border and pronounced shadow. Permanent tooltips display company names. The UI includes a top bar for counters and a left sidebar for search and company listings. Map controls are located in the top right.
+
+Mobile Responsive Design: The application features a mobile-first design optimized for on-the-go business visits. On screens ≤768px, the interface transforms into a map-centric layout:
+
+Fullscreen Map: The interactive map occupies the entire viewport, providing maximum visibility of company locations
+Sliding Drawer Menu: The sidebar is hidden by default and accessible via a floating hamburger button (☰) in the top-left corner. It slides in from the left as a drawer overlay with smooth animations
+Enhanced Map Popups: All primary operations are accessible directly from marker popups, including:
+Company selection/deselection
+Status updates (Abierto, No interesado, Seguimiento) with visual feedback
+Comments/notes display
+Full company editing via "Modifica Completa" button
+Overlay Dismissal: Tapping the semi-transparent overlay or outside the drawer closes the menu and returns focus to the map
+Touch-Optimized: All controls, buttons, and interactive elements are sized for comfortable touch interaction
+Technical Implementations
+The system is a full-stack JavaScript application. The backend uses Node.js with Express to serve the frontend and provide an API for company data. Frontend logic is implemented in vanilla JavaScript (ES6+). Leaflet.js (1.9.4) is used for interactive map rendering, leveraging OpenStreetMap tiles. Data persistence is managed via database.json on the server with a fallback to localStorage in the browser. A standalone HTML version is generated using a Node.js script, embedding all data and code.
+
+Key functionalities include:
+
+Interactive Map: Displays 1235 companies with intelligent grouping by precise coordinates. Markers change appearance based on selection and categorization.
+Edit Mode: Toggle-able edit mode (via "Modalità Modifica" button) that enables marker dragging. In edit mode, single company markers become draggable, allowing users to reposition them on the map. This prevents accidental coordinate changes during normal browsing and provides a clear distinction between view and edit operations.
+Lasso Selection: Allows freehand selection of companies on the map with full touch and mouse support. Enhanced mobile experience with improved closure mechanisms:
+Visual Start Marker: A purple circle marker shows where the lasso began
+Smart Visual Feedback: The start marker changes color (green) and size when you're within 150 meters, providing clear visual feedback that you can close the lasso
+Auto-Close: The lasso automatically closes when you return within 100 meters of the start point (increased from 30m for easier closing)
+Double-Tap Close: On mobile, double-tap anywhere to manually close the lasso (800ms window for easier activation)
+Manual Close Button: A "Chiudi Lasso" (Close Lasso) button appears during drawing for easy manual closure
+Help Message: An instructional message appears when you start drawing, automatically disappearing after 5 seconds
+Conflict Prevention: All map interactions (drag, zoom, scroll) are disabled while drawing to prevent accidental panning
+The selection automatically filters the map and sidebar to show only selected entities.
+Categorization System: Companies can be categorized as "Abierto al comité," "No interesado," "Seguimiento," or "Pendiente," with associated comments.
+Filtering: Users can filter the map to show "Solo Seleccionadas" (only selected companies).
+Street Autocomplete Filter: Compact smart street selector with autocomplete functionality. Users can type to search and filter streets, with a scrollable dropdown (max 250px) showing matching results. Keyboard navigation (Arrow keys, Enter, Escape) is supported. Users can select up to 3 streets, with selected streets appearing as removable chips. When streets are selected, both map markers and company list are automatically filtered to show only companies on those streets. Zero selections shows all companies.
+Manual Editing: Complete company information can be manually edited through an intuitive modal interface. Users can modify company names, addresses, cities, postal codes, and geographic coordinates. Edit buttons are available in both the company list sidebar and map marker popups.
+Draggable Markers (Edit Mode Only): In edit mode, single company markers (non-grouped) are draggable on the map. Users can click and drag a marker to reposition it, automatically updating the company's latitude and longitude coordinates. Dragging is disabled in normal view mode to prevent accidental changes.
+Route Optimization: Implements a Nearest Neighbor algorithm to generate optimal visiting routes for selected companies, visualized on the map with total distance calculation.
+Data Export: Selected company data can be exported to a CSV file.
+Dynamic Marker Selection: Clicking markers allows selection of individual companies or all companies within a grouped marker, with visual feedback and automatic scrolling to the company in the sidebar.
+Feature Specifications
+Company Data Processing: Server-side processing of three complex CSV files (totaling 1235 companies) using regex for robust extraction of coordinates, postal codes, addresses, and names.
+API Endpoints:
+/api/companies - Provides JSON data for all companies with their processed details and current status/comments
+/api/save-data - Saves company status and comments, merging with existing data to preserve manual edits
+/api/update-company - Updates complete company information (name, address, coordinates, etc.), intelligently merging changes to prevent data loss
+/api/load-data - Loads saved company data from database.json
+Data Persistence: All company data (status, comments, manual edits, coordinates) is automatically saved to database.json on the server using intelligent merge strategies to preserve all modifications. Falls back to localStorage if the server is unavailable. The system ensures no data loss when updating partial fields.
+Multi-User Synchronization: Sistema di sincronizzazione automatica per uso collaborativo. Ogni modifica viene marcata con timestamp (lastModified). L'applicazione effettua auto-refresh ogni 5 secondi per visualizzare le modifiche degli altri utenti in tempo reale. Il merge intelligente basato su timestamp garantisce che solo le modifiche più recenti vengano applicate, evitando conflitti quando più utenti lavorano contemporaneamente.
+External Dependencies
+Leaflet.js: JavaScript library for interactive maps.
+OpenStreetMap: Provides map tiles for geographic visualization.
+Node.js: Backend runtime environment.
+Express: Web application framework for Node.js.
+PapaParse: JavaScript CSV parser for server-side data processing.
